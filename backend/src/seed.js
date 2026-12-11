@@ -56,42 +56,84 @@ function imageForReference(assetsDir, reference) {
   return fs.existsSync(path.join(assetsDir, filename)) ? filename : null;
 }
 
+// Normaliza el nombre de una columna: minúsculas, sin acentos y con un solo
+// espacio. Así "Cod interno", "COD INTERNO" y "cod_interno" son lo mismo.
+function normalizeColumn(key) {
+  return String(key)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+// Devuelve el valor de la primera columna que exista con ese nombre.
+function pick(row, ...names) {
+  for (const name of names) {
+    const value = row[name];
+    if (value !== undefined && value !== '') return value;
+  }
+  return undefined;
+}
+
+// Devuelve (o crea) la categoría. Busca por slug además de por nombre para no
+// chocar con la restricción única categories_slug_key cuando cambia la
+// mayúscula o la tilde ("ANILLOS" vs "Anillos").
+export async function ensureCategory(client, name) {
+  const clean = String(name || '').trim() || 'SIN CATEGORIA';
+  const slug = slugify(clean);
+
+  const { rows: existing } = await client.query(
+    'SELECT id FROM categories WHERE slug = $1 OR name = $2 LIMIT 1',
+    [slug, clean]
+  );
+  if (existing[0]) return existing[0].id;
+
+  const { rows: inserted } = await client.query(
+    'INSERT INTO categories (name, slug) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING id',
+    [clean, slug]
+  );
+  if (inserted[0]) return inserted[0].id;
+
+  const { rows: again } = await client.query(
+    'SELECT id FROM categories WHERE slug = $1 OR name = $2 LIMIT 1',
+    [slug, clean]
+  );
+  return again[0].id;
+}
+
 // Parsea las filas de una hoja Excel (XLSX) al formato interno de productos.
-// Funciona tanto para archivos del servidor (bijou.xlsx) como para los que
-// sube el admin (Importar Excel): el código de referencia es "Cod interno"
-// (ej. AN1064) y los precios se toman de las columnas "REDONDEO ...".
+// Formato esperado: Cod interno, Categoria, Descripción, Costo, REDONDEO
+// MAYORISTA, REDONDEO MINORISTA, REDONDEO ML, Stock viaje, Stock oficina,
+// Activo. Los nombres no distinguen mayúsculas, tildes ni espacios.
 export function parseProductRows(rows, assetsDir) {
   return rows
-    .map((row) => {
-      const reference = String(
-        row['Cod interno'] ?? row['COD INTERNO'] ?? row.cod_interno ?? row.PRODUCTO ?? row.producto ?? ''
-      ).trim();
+    .map((rawRow) => {
+      const row = {};
+      for (const [key, value] of Object.entries(rawRow)) row[normalizeColumn(key)] = value;
+
+      const reference = String(pick(row, 'cod interno', 'producto') ?? '').trim();
       if (!reference) return null;
 
-      // Se aceptan los nombres del export ("Categoria", "Stock viaje") y los
-      // de bijou.xlsx ("CATEGORÍA", "Stock") para que el round-trip funcione.
-      const category =
-        String(
-          row['Categoria'] ?? row['Categoría'] ?? row['CATEGORÍA'] ?? row.CATEGORIA ?? row.categoria ?? ''
-        ).trim() || 'SIN CATEGORIA';
-      const description = String(row['Descripción'] ?? row.Descripcion ?? row.descripcion ?? '').trim();
-      const stock = Math.max(0, Math.floor(Number(row['Stock viaje'] ?? row['Stock'] ?? row.Stock ?? row.stock ?? 0)));
-      const cost = Number(row.Costo ?? row.costo ?? 0) || 0;
+      const category = String(pick(row, 'categoria') ?? '').trim() || 'SIN CATEGORIA';
+      const description = String(pick(row, 'descripcion') ?? '').trim();
+      const stock = Math.max(0, Math.floor(Number(pick(row, 'stock viaje', 'stock') ?? 0)));
+      const cost = Number(pick(row, 'costo') ?? 0) || 0;
       // Se usa el precio REDONDEADO (ej. "REDONDEO MAYORISTA") que es el que
       // se muestra en la página, con el precio original como respaldo.
-      const priceWholesale = Number(row['REDONDEO MAYORISTA'] ?? row.redondeo_mayorista ?? row['PRECIO mayorista'] ?? row.precio_mayorista ?? 0) || 0;
-      const priceRetail = Number(row['REDONDEO MINORISTA'] ?? row.redondeo_minorista ?? row['PRECIO minorista'] ?? row.precio_minorista ?? 0) || 0;
-      const priceMl = Number(row['REDONDEO ML'] ?? row.redondeo_ml ?? row['PRECIO ML'] ?? row.precio_ml ?? 0) || 0;
+      const priceWholesale = Number(pick(row, 'redondeo mayorista', 'precio mayorista') ?? 0) || 0;
+      const priceRetail = Number(pick(row, 'redondeo minorista', 'precio minorista') ?? 0) || 0;
+      const priceMl = Number(pick(row, 'redondeo ml', 'precio ml') ?? 0) || 0;
 
       // Stock de oficina: solo se toca si el archivo trae la columna; si no,
       // se conserva el valor actual de la base (null = no modificar).
-      const rawStockOficina = row['Stock oficina'] ?? row['Stock casa'] ?? row.stock_oficina ?? row.stock_casa;
+      const rawStockOficina = pick(row, 'stock oficina', 'stock casa');
       const stockCasa = rawStockOficina !== undefined && rawStockOficina !== ''
         ? Math.max(0, Math.floor(Number(rawStockOficina) || 0))
         : null;
 
       // Activo: SÍ/NO (o 1/0/true/false). Sin la columna, no se modifica.
-      const rawActive = row['Activo'] ?? row.activo ?? row.ACTIVO;
+      const rawActive = pick(row, 'activo');
       let active = null;
       if (rawActive !== undefined && rawActive !== '') {
         const value = String(rawActive).trim().toLowerCase();
@@ -139,39 +181,37 @@ export async function seedDatabase() {
   console.log(`Importando ${products.length} productos desde ${excelPath}...`);
 
   for (const product of products) {
-    const { rows: categoryRows } = await query(
-      `INSERT INTO categories (name, slug)
-       VALUES ($1, $2)
-       ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
-       RETURNING id`,
-      [product.category, slugify(product.category)]
-    );
+    const categoryId = await ensureCategory({ query }, product.category);
 
     await query(
       `INSERT INTO products (
-        reference, category_id, description, stock, cost,
-        price_wholesale, price_retail, price_ml, image_path
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        reference, category_id, description, stock, stock_casa, cost,
+        price_wholesale, price_retail, price_ml, image_path, active
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
       ON CONFLICT (reference) DO UPDATE SET
         category_id = EXCLUDED.category_id,
         description = EXCLUDED.description,
         stock = EXCLUDED.stock,
+        stock_casa = EXCLUDED.stock_casa,
         cost = EXCLUDED.cost,
         price_wholesale = EXCLUDED.price_wholesale,
         price_retail = EXCLUDED.price_retail,
         price_ml = EXCLUDED.price_ml,
         image_path = EXCLUDED.image_path,
+        active = EXCLUDED.active,
         updated_at = NOW()`,
       [
         product.reference,
-        categoryRows[0].id,
+        categoryId,
         product.description,
         product.stock,
+        product.stockCasa ?? 0,
         product.cost,
         product.priceWholesale,
         product.priceRetail,
         product.priceMl,
         product.imagePath,
+        product.active ?? true,
       ]
     );
   }

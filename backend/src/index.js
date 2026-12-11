@@ -10,11 +10,11 @@ import path from 'path';
 import { pool, query, withTransaction } from './db.js';
 import {
   MAX_PER_ITEM,
+  ensureCategory,
   parseProductRows,
   parseProductsFromExcel,
   resolveExcelPath,
   seedDatabase,
-  slugify,
 } from './seed.js';
 
 function formatMoney(value) {
@@ -1262,12 +1262,7 @@ app.post('/api/admin/products', { preHandler: authHook }, async (request, reply)
 
   try {
     const product = await withTransaction(async (client) => {
-      const { rows: categoryRows } = await client.query(
-        `INSERT INTO categories (name, slug) VALUES ($1, $2)
-         ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
-         RETURNING id`,
-        [categoryName, categoryName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')]
-      );
+      const categoryId = await ensureCategory(client, categoryName);
 
       const { rows } = await client.query(
         `INSERT INTO products (
@@ -1277,7 +1272,7 @@ app.post('/api/admin/products', { preHandler: authHook }, async (request, reply)
         RETURNING *`,
         [
           ref,
-          categoryRows[0].id,
+          categoryId,
           String(description || '').trim(),
           Math.floor(numbers.stock),
           Math.floor(numbers.stockCasa),
@@ -1622,7 +1617,7 @@ app.post('/api/admin/products/import', { preHandler: authHook }, async (request,
     }
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
     const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-    const products = parseProductRows(rows, null);
+    const products = parseProductRows(rows, assetsDir);
 
     if (products.length === 0) {
       return reply.code(400).send({
@@ -1638,17 +1633,13 @@ app.post('/api/admin/products/import', { preHandler: authHook }, async (request,
 
     await withTransaction(async (client) => {
       for (const product of uniqueProducts) {
-        const { rows: categoryRows } = await client.query(
-          `INSERT INTO categories (name, slug) VALUES ($1, $2)
-           ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id`,
-          [product.category, slugify(product.category)]
-        );
+        const categoryId = await ensureCategory(client, product.category);
 
         const { rows: inserted } = await client.query(
           `INSERT INTO products (
             reference, category_id, description, stock, stock_casa, cost,
-            price_wholesale, price_retail, price_ml, active
-          ) VALUES ($1, $2, $3, $4, COALESCE($5, 0), $6, $7, $8, $9, COALESCE($10, TRUE))
+            price_wholesale, price_retail, price_ml, image_path, active
+          ) VALUES ($1, $2, $3, $4, COALESCE($5, 0), $6, $7, $8, $9, $10, COALESCE($11, TRUE))
           ON CONFLICT (reference) DO UPDATE SET
             category_id = EXCLUDED.category_id,
             description = EXCLUDED.description,
@@ -1658,12 +1649,13 @@ app.post('/api/admin/products/import', { preHandler: authHook }, async (request,
             price_wholesale = EXCLUDED.price_wholesale,
             price_retail = EXCLUDED.price_retail,
             price_ml = EXCLUDED.price_ml,
+            image_path = COALESCE(EXCLUDED.image_path, products.image_path),
             active = COALESCE(EXCLUDED.active, products.active),
             updated_at = NOW()
           RETURNING (xmax = 0) AS inserted`,
           [
             product.reference,
-            categoryRows[0].id,
+            categoryId,
             product.description,
             product.stock,
             product.stockCasa,
@@ -1671,6 +1663,7 @@ app.post('/api/admin/products/import', { preHandler: authHook }, async (request,
             product.priceWholesale,
             product.priceRetail,
             product.priceMl,
+            product.imagePath,
             product.active,
           ]
         );
