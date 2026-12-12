@@ -15,8 +15,8 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "SMG Joyería - Catálogo Mayorista",
-  description: "Catálogo mayorista SMG Joyería",
+  title: "Dante Joyas - Catálogo Mayorista",
+  description: "Catálogo mayorista Dante Joyas",
 };
 
 // viewport-fit=cover habilita env(safe-area-inset-*) en iPhones con notch y

@@ -94,8 +94,8 @@ export default function CatalogApp({ initialProducts, categories: initialCategor
     <>
       <header className="site-header">
         <div className="header-inner container">
-          <a href="/" className="brand" aria-label="SMG Joyería - Inicio">
-            <img src="/logo.png" alt="SMG Joyería" className="logo" />
+          <a href="/" className="brand" aria-label="Dante Joyas - Inicio">
+            <img src="/logo.png" alt="Dante Joyas" className="logo" />
           </a>
           <div className="header-actions">
             <a className="btn btn-ghost" href="/admin">
@@ -112,7 +112,7 @@ export default function CatalogApp({ initialProducts, categories: initialCategor
 
       <main className="container">
         <section className="hero">
-          <p className="hero-eyebrow">SMG Joyería</p>
+          <p className="hero-eyebrow">Dante Joyas</p>
           <h1 className="hero-title">Catálogo Mayorista</h1>
           <p className="hero-sub">
             Piezas seleccionadas al mejor precio para tu negocio. Hacé tu pedido y coordina la
@@ -192,7 +192,7 @@ export default function CatalogApp({ initialProducts, categories: initialCategor
 
       <footer className="site-footer">
         <div className="container">
-          <span className="brand-name">SMG Joyería</span> · Catálogo Mayorista · Precios en pesos
+          <span className="brand-name">Dante Joyas</span> · Catálogo Mayorista · Precios en pesos
           argentinos
         </div>
       </footer>

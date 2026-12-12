@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { MAX_QTY } from "./api";
 
 const CartContext = createContext(null);
-const STORAGE_KEY = "smg-cart";
+const STORAGE_KEY = "dante-cart";
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);

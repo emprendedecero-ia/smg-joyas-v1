@@ -127,7 +127,7 @@ function buildInvoicePdf(order, items) {
     doc.rect(0, 0, pageW, 108).fill('#F6F0E4');
     doc.fillColor(GOLD).rect(left, 90, 60, 3);
 
-    doc.fillColor(INK).font('Helvetica-Bold').fontSize(24).text('SMG JOYERÍA', left, 32);
+    doc.fillColor(INK).font('Helvetica-Bold').fontSize(24).text('DANTE JOYAS', left, 32);
     doc
       .fillColor(MUTED)
       .font('Helvetica')
@@ -299,7 +299,7 @@ function buildInvoicePdf(order, items) {
       .font('Helvetica')
       .fontSize(8)
       .text(
-        'Documento generado por SMG Joyería — presupuesto de venta mayorista. No es comprobante fiscal.',
+        'Documento generado por Dante Joyas — presupuesto de venta mayorista. No es comprobante fiscal.',
         left,
         doc.page.height - 56,
         { width: contentW, align: 'center' }
@@ -825,7 +825,7 @@ app.get('/api/orders/:id/invoice', async (request, reply) => {
       .type('application/pdf')
       .header(
         'Content-Disposition',
-        `attachment; filename="presupuesto-SMG-${String(orderId).padStart(4, '0')}-${baDate}.pdf"`
+        `attachment; filename="presupuesto-Dante-${String(orderId).padStart(4, '0')}-${baDate}.pdf"`
       )
       .send(pdf);
   } catch (error) {

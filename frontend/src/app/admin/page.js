@@ -12,7 +12,7 @@ import {
   MAX_QTY,
 } from "@/lib/api";
 
-const TOKEN_KEY = "smg-admin-token";
+const TOKEN_KEY = "-admin-token";
 
 function getToken() {
   if (typeof window === "undefined") return "";
@@ -87,7 +87,7 @@ function LoginForm({ onSuccess }) {
   return (
     <div className="container">
       <div className="login-card">
-        <img src="/logo.png" alt="SMG Joyería" className="login-logo" />
+        <img src="/logo.png" alt="Dante Joyas" className="login-logo" />
         <h2 className="login-title">Panel de administración</h2>
         <form className="form-grid" onSubmit={submit}>
           <label>
@@ -1514,7 +1514,7 @@ function OrdersPanel({ onChange }) {
   const downloadInvoice = (id) => {
     const link = document.createElement("a");
     link.href = invoiceUrl(id);
-    link.download = `presupuesto-SMG-${id}.pdf`;
+    link.download = `presupuesto-Dante-${id}.pdf`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -2066,7 +2066,7 @@ export default function AdminPage() {
   return (
     <div className="admin-layout">
       <nav className="admin-nav container">
-        <a href="/" className="admin-brand">SMG Joyería</a>
+        <a href="/" className="admin-brand">Dante Joyas</a>
         <a className="btn btn-ghost" href="/">
           Ver catálogo
         </a>

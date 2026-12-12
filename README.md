@@ -1,4 +1,4 @@
-# SMG Joyería — Catálogo Mayorista
+# Dante Joyas — Catálogo Mayorista
 
 Catálogo web con carrito, pedidos por WhatsApp y panel admin.
 

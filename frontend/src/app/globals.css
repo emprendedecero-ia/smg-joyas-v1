@@ -1,5 +1,5 @@
 /* ============================================================
-   SMG Joyería — Sistema de diseño "Lujo elegante"
+   Dante Joyas — Sistema de diseño "Lujo elegante"
    ============================================================ */
 
 :root {
@@ -126,7 +126,7 @@ button {
 }
 
 .logo {
-  height: 54px;
+  height: 68px;
   width: auto;
   object-fit: contain;
 }
@@ -2242,7 +2242,7 @@ td input:focus {
 }
 
 .login-logo {
-  height: 64px;
+  height: 110px;
   width: auto;
   object-fit: contain;
   margin: 0 auto 1.2rem;
@@ -2275,7 +2275,7 @@ td input:focus {
   }
 
   .logo {
-    height: 44px;
+    height: 52px;
   }
 
   .hero {

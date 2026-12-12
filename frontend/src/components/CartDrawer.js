@@ -94,7 +94,7 @@ export default function CartDrawer({ onClose }) {
     if (!order) return;
     const link = document.createElement("a");
     link.href = invoiceUrl(order.id);
-    link.download = `presupuesto-SMG-${order.id}.pdf`;
+    link.download = `presupuesto-Dante-${order.id}.pdf`;
     document.body.appendChild(link);
     link.click();
     link.remove();
