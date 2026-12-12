@@ -1912,6 +1912,75 @@ tbody tr.dirty-row td:first-child {
   cursor: pointer;
 }
 
+/* --- Admin: foto del producto (subida manual) --- */
+
+.photo-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.admin-thumb {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.photo-empty {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--gold-soft);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.56rem;
+  text-align: center;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.photo-btn {
+  position: relative;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.72rem;
+}
+
+.photo-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: #b3403a;
+}
+
+.missing-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
 /* --- Admin: tabla de productos compacta (sin scroll lateral en PC) --- */
 
 /* border-collapse: separate evita un quirk de Chrome con celdas sticky en

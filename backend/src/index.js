@@ -80,7 +80,22 @@ async function migrate() {
     ALTER TABLE order_items ADD CONSTRAINT order_items_quantity_check
       CHECK (quantity > 0 AND quantity <= ${MAX_PER_ITEM})
   `);
+
+  // Fotos subidas desde el panel: se guardan en la base para que sobrevivan a
+  // los redeploys (el contenedor de producción no tiene disco persistente).
+  await query(`
+    CREATE TABLE IF NOT EXISTS product_images (
+      product_id INTEGER PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE,
+      mime VARCHAR(64) NOT NULL,
+      data BYTEA NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
 }
+
+// Las fotos cargadas a mano se marcan en image_path como "db:<id>" y se sirven
+// desde la base, no desde el disco.
+const DB_IMAGE_PREFIX = 'db:';
 
 function buildInvoicePdf(order, items) {
   return new Promise((resolve, reject) => {
@@ -314,7 +329,11 @@ function formatProduct(row, { withCost = false } = {}) {
     priceWholesale: Number(row.price_wholesale),
     priceRetail: Number(row.price_retail),
     priceMl: Number(row.price_ml),
-    imageUrl: row.image_path ? `/assets/products/${row.image_path}` : null,
+    imageUrl: !row.image_path
+      ? null
+      : row.image_path.startsWith(DB_IMAGE_PREFIX)
+      ? `/api/product-images/${row.id}`
+      : `/assets/products/${row.image_path}`,
     active: row.active,
   };
   if (withCost) {
@@ -414,6 +433,29 @@ app.get('/api/products/:reference', async (request, reply) => {
   }
 
   return formatProduct(rows[0]);
+});
+
+// Foto cargada desde el panel (guardada en la base). Sin caché: al reemplazar
+// la foto el navegador tiene que ver la nueva al instante.
+app.get('/api/product-images/:id', async (request, reply) => {
+  const id = Number(request.params.id);
+  if (!Number.isInteger(id) || id < 1) {
+    return reply.code(404).send({ error: 'Imagen no encontrada' });
+  }
+
+  const { rows } = await query(
+    'SELECT mime, data FROM product_images WHERE product_id = $1',
+    [id]
+  );
+
+  if (!rows[0]) {
+    return reply.code(404).send({ error: 'Imagen no encontrada' });
+  }
+
+  return reply
+    .header('Cache-Control', 'no-store')
+    .type(rows[0].mime)
+    .send(rows[0].data);
 });
 
 
@@ -1406,6 +1448,119 @@ app.put('/api/admin/products/bulk', { preHandler: authHook }, async (request, re
   } catch (error) {
     const statusCode = error.statusCode || 500;
     return reply.code(statusCode).send({ error: error.message || 'Error al guardar productos' });
+  }
+});
+
+// Foto del producto cargada a mano desde el panel. Se guarda en la base para
+// que no se pierda cuando Render reinicia o redeploya el contenedor.
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+app.post('/api/admin/products/:id/image', { preHandler: authHook }, async (request, reply) => {
+  const id = Number(request.params.id);
+  if (!Number.isInteger(id) || id < 1) {
+    return reply.code(400).send({ error: 'Producto inválido' });
+  }
+
+  let part = null;
+  try {
+    part = await request.file();
+  } catch {
+    part = null;
+  }
+  if (!part) {
+    return reply.code(400).send({ error: 'Falta el archivo de la foto' });
+  }
+
+  const mime = String(part.mimetype || '').toLowerCase();
+  if (!IMAGE_MIMES.has(mime)) {
+    return reply.code(400).send({ error: 'Formato no válido. Subí un archivo PNG, JPG o WebP.' });
+  }
+
+  let buffer;
+  try {
+    buffer = await part.toBuffer();
+  } catch {
+    return reply.code(400).send({ error: 'La foto es demasiado grande. Máximo 8 MB.' });
+  }
+  if (!buffer?.length) {
+    return reply.code(400).send({ error: 'El archivo está vacío' });
+  }
+  if (buffer.length > MAX_IMAGE_BYTES) {
+    return reply.code(400).send({ error: 'La foto es demasiado grande. Máximo 8 MB.' });
+  }
+
+  try {
+    const exists = await query('SELECT id FROM products WHERE id = $1', [id]);
+    if (!exists.rows[0]) {
+      return reply.code(404).send({ error: 'Producto no encontrado' });
+    }
+
+    await withTransaction(async (client) => {
+      await client.query(
+        `INSERT INTO product_images (product_id, mime, data, updated_at)
+         VALUES ($1, $2, $3, NOW())
+         ON CONFLICT (product_id) DO UPDATE SET
+           mime = EXCLUDED.mime,
+           data = EXCLUDED.data,
+           updated_at = NOW()`,
+        [id, mime, buffer]
+      );
+      await client.query(
+        'UPDATE products SET image_path = $2, updated_at = NOW() WHERE id = $1',
+        [id, `${DB_IMAGE_PREFIX}${id}`]
+      );
+    });
+
+    const { rows: full } = await query(
+      `SELECT p.*, c.name AS category_name, c.slug AS category_slug
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       WHERE p.id = $1`,
+      [id]
+    );
+    return formatProduct(full[0], { withCost: true });
+  } catch (error) {
+    return reply.code(500).send({ error: error.message || 'No se pudo guardar la foto' });
+  }
+});
+
+app.delete('/api/admin/products/:id/image', { preHandler: authHook }, async (request, reply) => {
+  const id = Number(request.params.id);
+  if (!Number.isInteger(id) || id < 1) {
+    return reply.code(400).send({ error: 'Producto inválido' });
+  }
+
+  try {
+    const { rows } = await query('SELECT id, reference FROM products WHERE id = $1', [id]);
+    if (!rows[0]) {
+      return reply.code(404).send({ error: 'Producto no encontrado' });
+    }
+
+    // Si existe una foto del catálogo original en disco, se vuelve a esa.
+    const reference = rows[0].reference;
+    const filename = assetsDir && fs.existsSync(path.join(assetsDir, `${reference}.png`))
+      ? `${reference}.png`
+      : null;
+
+    await withTransaction(async (client) => {
+      await client.query('DELETE FROM product_images WHERE product_id = $1', [id]);
+      await client.query(
+        'UPDATE products SET image_path = $2, updated_at = NOW() WHERE id = $1',
+        [id, filename]
+      );
+    });
+
+    const { rows: full } = await query(
+      `SELECT p.*, c.name AS category_name, c.slug AS category_slug
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       WHERE p.id = $1`,
+      [id]
+    );
+    return formatProduct(full[0], { withCost: true });
+  } catch (error) {
+    return reply.code(500).send({ error: error.message || 'No se pudo borrar la foto' });
   }
 });
 

@@ -197,7 +197,8 @@ export async function seedDatabase() {
         price_wholesale = EXCLUDED.price_wholesale,
         price_retail = EXCLUDED.price_retail,
         price_ml = EXCLUDED.price_ml,
-        image_path = EXCLUDED.image_path,
+        -- No pisa la foto subida desde el panel (image_path = 'db:<id>').
+        image_path = COALESCE(EXCLUDED.image_path, products.image_path),
         active = EXCLUDED.active,
         updated_at = NOW()`,
       [

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  assetUrl,
   buildWhatsAppUrl,
   fetchJson,
   formatDateBa,
@@ -42,6 +43,22 @@ function downloadCsv(filename, rows) {
   // Revocar con un pequeño retraso: revocar al instante puede cancelar la
   // descarga en algunos navegadores (Chrome/Safari) sin mostrar error.
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// Reduce la foto en el navegador a 800 px de ancho antes de subirla: así el
+// archivo queda liviano y se ve bien en el catálogo.
+async function resizeImageFile(file, maxWidth = 800) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxWidth / bitmap.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  return new Promise((resolve) =>
+    canvas.toBlob((blob) => resolve(blob), "image/png")
+  );
 }
 
 function LoginForm({ onSuccess }) {
@@ -393,6 +410,8 @@ function ProductsPanel() {
   const [dirty, setDirty] = useState(new Set()); // ids con cambios sin guardar
   const [transferProduct, setTransferProduct] = useState(null);
   const [addStockProduct, setAddStockProduct] = useState(null);
+  const [onlyMissing, setOnlyMissing] = useState(false); // ver solo productos sin foto
+  const [photoBusy, setPhotoBusy] = useState(null); // id del producto subiendo foto
 
   const load = async () => {
     try {
@@ -474,6 +493,69 @@ function ProductsPanel() {
     }
   };
 
+  // Foto manual: se achica en el navegador y se manda al backend, que la
+  // guarda en la base (no se pierde al redeployar).
+  const uploadPhoto = async (product, event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setPhotoBusy(product.id);
+    setError("");
+    setMessage("");
+    try {
+      const blob = await resizeImageFile(file);
+      if (!blob) throw new Error("No se pudo leer la imagen");
+      const formData = new FormData();
+      formData.append("file", blob, `${product.reference}.png`);
+      const response = await fetch(
+        `${getApiBase()}/api/admin/products/${product.id}/image`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${getToken()}` },
+          body: formData,
+        }
+      );
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || "No se pudo subir la foto");
+      }
+      setProducts((rows) =>
+        rows.map((row) =>
+          row.id === product.id
+            ? { ...row, imageUrl: result.imageUrl }
+            : row
+        )
+      );
+      setMessage(`Foto actualizada: ${product.reference}.`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setPhotoBusy(null);
+    }
+  };
+
+  const removePhoto = async (product) => {
+    if (!window.confirm(`¿Quitar la foto de ${product.reference}?`)) return;
+    setPhotoBusy(product.id);
+    setError("");
+    setMessage("");
+    try {
+      const result = await authFetch(`/api/admin/products/${product.id}/image`, {
+        method: "DELETE",
+      });
+      setProducts((rows) =>
+        rows.map((row) =>
+          row.id === product.id ? { ...row, imageUrl: result.imageUrl } : row
+        )
+      );
+      setMessage(`Foto quitada: ${product.reference}.`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setPhotoBusy(null);
+    }
+  };
+
   useEffect(() => {
     load();
   }, []);
@@ -518,6 +600,7 @@ function ProductsPanel() {
   };
 
   const filtered = products.filter((product) => {
+    if (onlyMissing && product.imageUrl) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -567,6 +650,14 @@ function ProductsPanel() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
+        <label className="missing-filter">
+          <input
+            type="checkbox"
+            checked={onlyMissing}
+            onChange={(event) => setOnlyMissing(event.target.checked)}
+          />
+          Solo sin foto
+        </label>
         <span className="admin-count">
           {filtered.length} de {products.length} productos
         </span>
@@ -589,6 +680,7 @@ function ProductsPanel() {
           <thead>
             <tr>
               <th>Código</th>
+              <th>Foto</th>
               <th>Descripción</th>
               <th>Costo</th>
               <th>Stock viaje</th>
@@ -602,12 +694,52 @@ function ProductsPanel() {
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={9}>Sin resultados para esa búsqueda.</td>
+                <td colSpan={10}>Sin resultados para esa búsqueda.</td>
               </tr>
             ) : null}
             {filtered.map((product) => (
               <tr key={product.id} className={dirty.has(product.id) ? "dirty-row" : ""}>
                 <td data-label="Código">{product.reference}</td>
+                <td data-label="Foto">
+                  <div className="photo-cell">
+                    {product.imageUrl ? (
+                      <img
+                        className="admin-thumb"
+                        src={assetUrl(product.imageUrl)}
+                        alt={product.reference}
+                        onError={(event) => {
+                          event.currentTarget.style.visibility = "hidden";
+                        }}
+                      />
+                    ) : (
+                      <span className="photo-empty">Sin foto</span>
+                    )}
+                    <label className="btn btn-ghost photo-btn">
+                      {photoBusy === product.id
+                        ? "Subiendo..."
+                        : product.imageUrl
+                        ? "Cambiar"
+                        : "Subir"}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(event) => uploadPhoto(product, event)}
+                        disabled={photoBusy === product.id}
+                        aria-label={`Subir foto de ${product.reference}`}
+                      />
+                    </label>
+                    {product.imageUrl && (
+                      <button
+                        type="button"
+                        className="link-btn"
+                        onClick={() => removePhoto(product)}
+                        disabled={photoBusy === product.id}
+                      >
+                        Quitar
+                      </button>
+                    )}
+                  </div>
+                </td>
                 <td data-label="Descripción">
                   <input
                     className="products-desc"

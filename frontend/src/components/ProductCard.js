@@ -7,6 +7,9 @@ export default function ProductCard({ product, onAdd, onView }) {
   const outOfStock = product.stock < 1;
   const [picking, setPicking] = useState(false);
   const [qty, setQty] = useState(1);
+  // Si el archivo de la foto no existe en el servidor, se muestra "Sin imagen"
+  // en vez del ícono de imagen rota.
+  const [imageBroken, setImageBroken] = useState(false);
 
   const clampQty = (value) => Math.min(MAX_QTY, Math.max(1, Math.floor(value)));
 
@@ -33,8 +36,13 @@ export default function ProductCard({ product, onAdd, onView }) {
         onClick={() => onView?.(product)}
         aria-label={`Ver detalle de ${product.reference}`}
       >
-        {product.imageUrl ? (
-          <img src={assetUrl(product.imageUrl)} alt={product.reference} loading="lazy" />
+        {product.imageUrl && !imageBroken ? (
+          <img
+            src={assetUrl(product.imageUrl)}
+            alt={product.reference}
+            loading="lazy"
+            onError={() => setImageBroken(true)}
+          />
         ) : (
           <span className="missing">Sin imagen</span>
         )}

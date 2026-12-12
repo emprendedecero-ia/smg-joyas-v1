@@ -29,6 +29,16 @@ CREATE TABLE products (
 CREATE INDEX idx_products_category ON products(category_id);
 CREATE INDEX idx_products_active ON products(active);
 
+-- Fotos subidas desde el panel de administración. Se guardan en la base para
+-- que no se pierdan al redeployar (el contenedor de producción no tiene disco
+-- persistente). backend/src/index.js crea esta tabla solo si no existe.
+CREATE TABLE product_images (
+  product_id INTEGER PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE,
+  mime VARCHAR(64) NOT NULL,
+  data BYTEA NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TYPE order_status AS ENUM ('pending', 'delivered', 'cancelled');
 
 CREATE TABLE orders (

@@ -5,6 +5,7 @@ import { assetUrl, formatMoney, MAX_QTY } from "@/lib/api";
 
 export default function ProductModal({ product, onClose, onAdd }) {
   const [qty, setQty] = useState(1);
+  const [imageBroken, setImageBroken] = useState(false);
   if (!product) return null;
 
   const clampQty = (value) => Math.min(MAX_QTY, Math.max(1, Math.floor(value)));
@@ -22,8 +23,12 @@ export default function ProductModal({ product, onClose, onAdd }) {
         </button>
         <div className="product-modal-body">
           <div className="product-modal-image">
-            {product.imageUrl ? (
-              <img src={assetUrl(product.imageUrl)} alt={product.reference} />
+            {product.imageUrl && !imageBroken ? (
+              <img
+                src={assetUrl(product.imageUrl)}
+                alt={product.reference}
+                onError={() => setImageBroken(true)}
+              />
             ) : (
               <div className="missing">Sin imagen</div>
             )}
