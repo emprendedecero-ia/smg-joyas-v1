@@ -1,4 +1,4 @@
-# Dante Joyas — Catálogo Mayorista
+# Joyas Dante — Catálogo Mayorista
 
 Catálogo web con carrito, pedidos por WhatsApp y panel admin.
 

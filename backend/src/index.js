@@ -91,6 +91,27 @@ async function migrate() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
+
+  // Borrado de productos: los items de pedidos históricos conservan sus datos
+  // (código, descripción y precio congelados) y quedan con product_id NULL.
+  await query(`ALTER TABLE order_items ALTER COLUMN product_id DROP NOT NULL`);
+  await query(`
+    DO $$
+    DECLARE c record;
+    BEGIN
+      FOR c IN
+        SELECT conname FROM pg_constraint
+        WHERE conrelid = 'order_items'::regclass
+          AND contype = 'f'
+          AND confrelid = 'products'::regclass
+      LOOP
+        EXECUTE format('ALTER TABLE order_items DROP CONSTRAINT %I', c.conname);
+      END LOOP;
+      ALTER TABLE order_items
+        ADD CONSTRAINT order_items_product_id_fkey
+        FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL;
+    END $$
+  `);
 }
 
 // Las fotos cargadas a mano se marcan en image_path como "db:<id>" y se sirven
@@ -127,7 +148,7 @@ function buildInvoicePdf(order, items) {
     doc.rect(0, 0, pageW, 108).fill('#F6F0E4');
     doc.fillColor(GOLD).rect(left, 90, 60, 3);
 
-    doc.fillColor(INK).font('Helvetica-Bold').fontSize(24).text('DANTE JOYAS', left, 32);
+    doc.fillColor(INK).font('Helvetica-Bold').fontSize(24).text('JOYAS DANTE', left, 32);
     doc
       .fillColor(MUTED)
       .font('Helvetica')
@@ -299,7 +320,7 @@ function buildInvoicePdf(order, items) {
       .font('Helvetica')
       .fontSize(8)
       .text(
-        'Documento generado por Dante Joyas — presupuesto de venta mayorista. No es comprobante fiscal.',
+        'Documento generado por Joyas Dante — presupuesto de venta mayorista. No es comprobante fiscal.',
         left,
         doc.page.height - 56,
         { width: contentW, align: 'center' }
@@ -825,7 +846,7 @@ app.get('/api/orders/:id/invoice', async (request, reply) => {
       .type('application/pdf')
       .header(
         'Content-Disposition',
-        `attachment; filename="presupuesto-Dante-${String(orderId).padStart(4, '0')}-${baDate}.pdf"`
+        `attachment; filename="presupuesto-JoyasDante-${String(orderId).padStart(4, '0')}-${baDate}.pdf"`
       )
       .send(pdf);
   } catch (error) {
@@ -1561,6 +1582,26 @@ app.delete('/api/admin/products/:id/image', { preHandler: authHook }, async (req
     return formatProduct(full[0], { withCost: true });
   } catch (error) {
     return reply.code(500).send({ error: error.message || 'No se pudo borrar la foto' });
+  }
+});
+
+app.delete('/api/admin/products/:id', { preHandler: authHook }, async (request, reply) => {
+  const id = Number(request.params.id);
+  if (!Number.isInteger(id) || id < 1) {
+    return reply.code(400).send({ error: 'Producto inválido' });
+  }
+
+  try {
+    const { rows } = await query(
+      'DELETE FROM products WHERE id = $1 RETURNING id, reference',
+      [id]
+    );
+    if (!rows[0]) {
+      return reply.code(404).send({ error: 'Producto no encontrado' });
+    }
+    return { deleted: true, id: rows[0].id, reference: rows[0].reference };
+  } catch (error) {
+    return reply.code(500).send({ error: error.message || 'No se pudo borrar el producto' });
   }
 });
 

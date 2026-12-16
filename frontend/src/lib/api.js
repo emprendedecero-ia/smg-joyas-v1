@@ -70,7 +70,7 @@ export function buildWhatsAppUrl(order, customerName, number) {
   // Si no se pasa un número (p.ej. reenvío admin), se usa el de la empresa.
   const dest = number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5491126151141";
   const lines = [
-    `*Pedido Dante Joyas*`,
+    `*Pedido Joyas Dante*`,
     `Cliente: ${customerName}`,
     `Pedido #${order.id}`,
     "",

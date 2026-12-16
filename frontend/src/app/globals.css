@@ -1,5 +1,5 @@
 /* ============================================================
-   Dante Joyas — Sistema de diseño "Lujo elegante"
+   Joyas Dante — Sistema de diseño "Lujo elegante"
    ============================================================ */
 
 :root {
@@ -1921,8 +1921,8 @@ tbody tr.dirty-row td:first-child {
 }
 
 .admin-thumb {
-  width: 38px;
-  height: 38px;
+  width: 76px;
+  height: 76px;
   object-fit: contain;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -1931,8 +1931,8 @@ tbody tr.dirty-row td:first-child {
 }
 
 .photo-empty {
-  width: 38px;
-  height: 38px;
+  width: 76px;
+  height: 76px;
   display: grid;
   place-items: center;
   border: 1px dashed var(--gold-soft);

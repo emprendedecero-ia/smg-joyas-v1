@@ -87,7 +87,7 @@ function LoginForm({ onSuccess }) {
   return (
     <div className="container">
       <div className="login-card">
-        <img src="/logo.png" alt="Dante Joyas" className="login-logo" />
+        <img src="/logo.png" alt="Joyas Dante" className="login-logo" />
         <h2 className="login-title">Panel de administración</h2>
         <form className="form-grid" onSubmit={submit}>
           <label>
@@ -556,6 +556,35 @@ function ProductsPanel() {
     }
   };
 
+  const deleteProduct = async (product) => {
+    const extra = dirty.has(product.id)
+      ? " Tiene cambios sin guardar en esta fila."
+      : "";
+    if (
+      !window.confirm(
+        `¿Borrar el producto ${product.reference} — ${product.description}? Esta acción no se puede deshacer.${extra}`
+      )
+    ) {
+      return;
+    }
+    setError("");
+    setMessage("");
+    try {
+      await authFetch(`/api/admin/products/${product.id}`, {
+        method: "DELETE",
+      });
+      setProducts((rows) => rows.filter((row) => row.id !== product.id));
+      setDirty((current) => {
+        const next = new Set(current);
+        next.delete(product.id);
+        return next;
+      });
+      setMessage(`Producto borrado: ${product.reference}.`);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   useEffect(() => {
     load();
   }, []);
@@ -875,6 +904,15 @@ function ProductsPanel() {
                     >
                       <TransferIcon />
                     </button>
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn-danger"
+                      title="Borrar producto"
+                      aria-label={`Borrar producto ${product.reference}`}
+                      onClick={() => deleteProduct(product)}
+                    >
+                      <TrashIcon />
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -975,6 +1013,17 @@ function PlusIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <path d="M10 11v6M14 11v6" />
     </svg>
   );
 }
@@ -1514,7 +1563,7 @@ function OrdersPanel({ onChange }) {
   const downloadInvoice = (id) => {
     const link = document.createElement("a");
     link.href = invoiceUrl(id);
-    link.download = `presupuesto-Dante-${id}.pdf`;
+    link.download = `presupuesto-JoyasDante-${id}.pdf`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -2066,7 +2115,7 @@ export default function AdminPage() {
   return (
     <div className="admin-layout">
       <nav className="admin-nav container">
-        <a href="/" className="admin-brand">Dante Joyas</a>
+        <a href="/" className="admin-brand">Joyas Dante</a>
         <a className="btn btn-ghost" href="/">
           Ver catálogo
         </a>

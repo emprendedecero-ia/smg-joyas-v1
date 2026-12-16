@@ -15,8 +15,8 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Dante Joyas - Catálogo Mayorista",
-  description: "Catálogo mayorista Dante Joyas",
+  title: "Joyas Dante - Catálogo Mayorista",
+  description: "Catálogo mayorista Joyas Dante",
 };
 
 // viewport-fit=cover habilita env(safe-area-inset-*) en iPhones con notch y
