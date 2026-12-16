@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de uso — Dante Joyas</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #2b241c;
+    margin: 0;
+  }
+  h1, h2, h3, h4 { font-family: "Liberation Serif", Georgia, "Times New Roman", serif; color: #2b241c; }
+  h1 { font-size: 30pt; line-height: 1.15; margin: 0 0 8pt; letter-spacing: 0.5pt; }
+  h2 {
+    font-size: 16pt; margin: 26pt 0 8pt; padding-bottom: 4pt;
+    border-bottom: 1.5pt solid #b98a2f; page-break-after: avoid;
+  }
+  h3 { font-size: 12pt; margin: 16pt 0 4pt; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 12pt 0 3pt; page-break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  code {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 9pt; background: #f4efe5; padding: 0.5pt 3pt; border-radius: 3pt;
+  }
+  pre {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 8.6pt; line-height: 1.45;
+    background: #f7f3ea; border: 0.75pt solid #e9e0d2; border-left: 3pt solid #b98a2f;
+    border-radius: 3pt; padding: 7pt 9pt; margin: 6pt 0 10pt;
+    white-space: pre-wrap; word-wrap: break-word; page-break-inside: avoid;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 9.2pt; page-break-inside: avoid; }
+  th, td { border: 0.75pt solid #e0d6c4; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #f6f0e4; font-weight: 600; }
+  .cover { height: 240mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; text-align: center; }
+  .cover .eyebrow { letter-spacing: 3pt; text-transform: uppercase; font-size: 9pt; color: #8f6a22; margin-bottom: 14pt; }
+  .cover .rule { width: 40mm; height: 2pt; background: #b98a2f; margin: 14pt auto; }
+  .cover .sub { font-size: 12pt; color: #57503f; max-width: 110mm; margin: 0 auto; }
+  .cover .meta { margin-top: 40pt; font-size: 9pt; color: #8d8377; }
+  .lead { font-size: 11.5pt; color: #57503f; }
+  .note, .warn, .tip {
+    border-radius: 4pt; padding: 7pt 10pt; margin: 8pt 0 12pt; font-size: 9.6pt; page-break-inside: avoid;
+  }
+  .note { background: #f6f0e4; border-left: 3pt solid #b98a2f; }
+  .warn { background: #fdf0ee; border-left: 3pt solid #b33; }
+  .tip { background: #f2f7f0; border-left: 3pt solid #3d7a33; }
+  .note strong, .warn strong, .tip strong { display: block; margin-bottom: 2pt; }
+  .toc { page-break-after: always; }
+  .toc ol { padding-left: 18pt; }
+  .toc li { margin-bottom: 5pt; }
+  .toc .sec { font-weight: 600; }
+  .small { font-size: 9pt; color: #8d8377; }
+  .keep { page-break-inside: avoid; }
+  .two-col { column-count: 2; column-gap: 10mm; }
+  footer { margin-top: 20pt; border-top: 0.75pt solid #e9e0d2; padding-top: 6pt; font-size: 8.5pt; color: #8d8377; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PORTADA ============================ -->
+<div class="cover">
+  <p class="eyebrow">Dante Joyas</p>
+  <h1>Manual de uso<br>del catálogo web</h1>
+  <div class="rule"></div>
+  <p class="sub">Cómo levantarlo en la compu, usar el panel, subir fotos, hacer backup y restore, y trabajar con la IA sin romper nada.</p>
+  <p class="meta">
+    Versión 1.0 · Diciembre 2026<br>
+    Proyecto: catálogo mayorista con carrito, pedidos por WhatsApp y panel de administración
+  </p>
+</div>
+
+<!-- ============================ ÍNDICE ============================ -->
+<div class="toc">
+  <h2 style="margin-top:0">Índice</h2>
+  <ol>
+    <li><span class="sec">Qué es esta aplicación</span></li>
+    <li><span class="sec">Las carpetas del proyecto</span></li>
+    <li><span class="sec">Requisitos de la compu</span></li>
+    <li><span class="sec">Levantar la web en localhost (paso a paso)</span></li>
+    <li><span class="sec">Cómo usar el catálogo (lado cliente)</span></li>
+    <li><span class="sec">El panel de administración</span></li>
+    <li><span class="sec">Cómo subir imágenes</span></li>
+    <li><span class="sec">Backup: guardar una copia de todo</span></li>
+    <li><span class="sec">Restore: volver a una copia anterior</span></li>
+    <li><span class="sec">Git: ramas, commits y push</span></li>
+    <li><span class="sec">Publicar los cambios (deploy)</span></li>
+    <li><span class="sec">URLs importantes</span></li>
+    <li><span class="sec">Usuarios y contraseñas</span></li>
+    <li><span class="sec">Comandos útiles</span></li>
+    <li><span class="sec">Problemas comunes y cómo resolverlos</span></li>
+    <li><span class="sec">Cómo pedirle cosas a la IA con este manual</span></li>
+    <li><span class="sec">Glosario para principiantes</span></li>
+  </ol>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<h2>1. Qué es esta aplicación</h2>
+
+<p class="lead">Es un catálogo mayorista de joyas. El cliente ve los productos, arma un carrito y manda el pedido por WhatsApp. Vos lo administrás desde un panel privado.</p>
+
+<p>Tiene tres partes:</p>
+<table>
+  <tr><th>Parte</th><th>Qué hace</th><th>Tecnología</th></tr>
+  <tr>
+    <td>La web (catálogo)</td>
+    <td>Muestra los productos, el precio mayorista, el stock y las fotos. Tiene buscador, filtros por categoría y carrito.</td>
+    <td>Next.js</td>
+  </tr>
+  <tr>
+    <td>La API</td>
+    <td>Entrega los datos a la web, guarda los pedidos, genera el PDF del presupuesto y guarda las fotos que subís.</td>
+    <td>Node.js + Fastify</td>
+  </tr>
+  <tr>
+    <td>La base de datos</td>
+    <td>Guarda productos, categorías, pedidos, ítems y las fotos subidas desde el panel.</td>
+    <td>PostgreSQL (Neon)</td>
+  </tr>
+</table>
+
+<p>Hay dos direcciones dentro de la misma web:</p>
+<ul>
+  <li><code>/</code> → el catálogo que ve el cliente.</li>
+  <li><code>/admin</code> → el panel privado, con contraseña.</li>
+</ul>
+
+<p>Datos de hoy: <strong>634 productos</strong>, <strong>3 categorías</strong> (Anillos, Dijes, Aros) y <strong>626 fotos</strong> en el catálogo. Las fotos del catálogo pesan unos 161 MB y se guardan en la carpeta <code>products-assets/</code>.</p>
+
+<div class="note">
+  <strong>Importante</strong>
+  El catálogo vive en la base de datos, no en el Excel. El Excel (<code>bijou.xlsx</code>) sirve para la carga inicial y para cambios masivos. Si editás productos a mano en el panel, el Excel no cambia.
+</div>
+
+<!-- ============================ 2 ============================ -->
+<h2>2. Las carpetas del proyecto</h2>
+
+<p>La carpeta principal es <code>/home/lucianodiaz/Documents/smg-joyas</code>. Adentro está todo:</p>
+
+<table>
+  <tr><th>Carpeta o archivo</th><th>Qué contiene</th></tr>
+  <tr><td><code>backend/</code></td><td>La API. Es el programa que atiende los pedidos de la web y habla con la base.</td></tr>
+  <tr><td><code>backend/src/index.js</code></td><td>El archivo más importante de la API: rutas, login, pedidos, PDF, subida de fotos.</td></tr>
+  <tr><td><code>backend/src/db.js</code></td><td>La conexión a PostgreSQL.</td></tr>
+  <tr><td><code>backend/src/seed.js</code></td><td>Lee <code>bijou.xlsx</code> y carga los productos en la base (solo si la base está vacía).</td></tr>
+  <tr><td><code>backend/scripts/</code></td><td><code>backup.mjs</code> y <code>restore.mjs</code>: copia y restauración completa de la base.</td></tr>
+  <tr><td><code>backend/deploy-neon.mjs</code></td><td>Aplica las tablas y carga el catálogo en una base Neon desde cero.</td></tr>
+  <tr><td><code>db/init.sql</code></td><td>El plano de las tablas: categorías, productos, fotos, pedidos e ítems.</td></tr>
+  <tr><td><code>frontend/</code></td><td>La web. Catálogo y panel de administración.</td></tr>
+  <tr><td><code>frontend/src/app/</code></td><td>Las páginas: <code>page.js</code> (catálogo), <code>admin/page.js</code> (panel), <code>layout.js</code> y <code>globals.css</code> (estilos).</td></tr>
+  <tr><td><code>frontend/src/components/</code></td><td>Las piezas de la pantalla: tarjetas de producto, ventana de producto, carrito.</td></tr>
+  <tr><td><code>frontend/src/lib/</code></td><td>Lógica compartida: llamadas a la API, carrito, formato de precios y de WhatsApp.</td></tr>
+  <tr><td><code>frontend/public/</code></td><td>Archivos públicos: <code>logo.png</code> y <code>fondo.png</code>.</td></tr>
+  <tr><td><code>products-assets/</code></td><td>Las 784 fotos de productos en PNG, 800 px de ancho. Nombre = código del producto (ej. <code>AN0001.png</code>).</td></tr>
+  <tr><td><code>scripts/init-neon.mjs</code></td><td>Crea solo las tablas en Neon (sin cargar productos).</td></tr>
+  <tr><td><code>bijou.xlsx</code></td><td>El listado del catálogo: 634 filas con código, categoría, descripción, costo, precios y stock.</td></tr>
+  <tr><td><code>backups/</code></td><td>Las copias de seguridad que genera <code>backup.mjs</code>. No se sube a GitHub.</td></tr>
+  <tr><td><code>Dockerfile</code> y <code>docker-compose.yml</code></td><td>Para correr todo con Docker. En esta compu Docker no está instalado, así que se usa Node.</td></tr>
+  <tr><td><code>README.md</code></td><td>Resumen técnico del proyecto.</td></tr>
+</table>
+
+<div class="warn">
+  <strong>No borres estas carpetas</strong>
+  <code>products-assets/</code> y <code>bijou.xlsx</code> viajan dentro de la imagen de la API. Si faltan, el deploy falla o los productos quedan sin foto.
+</div>
+
+<!-- ============================ 3 ============================ -->
+<h2>3. Requisitos de la compu</h2>
+
+<p>Ya están instalados en esta máquina:</p>
+<ul>
+  <li><strong>Node.js</strong> (versión 24). Es el programa que corre la API y la web.</li>
+  <li><strong>npm</strong>. Viene con Node y sirve para instalar dependencias.</li>
+  <li><strong>Git</strong>. Guarda el historial de cambios.</li>
+  <li><strong>Google Chrome</strong>. Lo usa la web y sirve para generar este PDF.</li>
+</ul>
+
+<p>No están instalados: Docker, <code>psql</code> y <code>pg_dump</code>. Por eso los comandos de este manual no los usan.</p>
+
+<h3>Instalar dependencias (una sola vez)</h3>
+<pre>cd ~/Documents/smg-joyas/backend
+npm install
+
+cd ~/Documents/smg-joyas/frontend
+npm install</pre>
+
+<p class="small">Si las carpetas <code>node_modules</code> ya existen, no hace falta repetirlo.</p>
+
+<!-- ============================ 4 ============================ -->
+<h2>4. Levantar la web en localhost (paso a paso)</h2>
+
+<p>Hacen falta dos terminales abiertas: una para la API y otra para la web. La API tiene que estar primero.</p>
+
+<h3>Paso 1 — Abrir la terminal</h3>
+<p>En Fedora: menú de aplicaciones → Terminales → Terminal, o la combinación <code>Ctrl</code> + <code>Alt</code> + <code>T</code>.</p>
+
+<h3>Paso 2 — Terminal A: levantar la API</h3>
+<pre>cd ~/Documents/smg-joyas/backend
+
+export DATABASE_URL='postgresql://neondb_owner:TU_CLAVE@ep-damp-rice-ayguyv1y-pooler.c-5.us-east-2.aws.neon.tech/neondb?sslmode=require'
+
+export ADMIN_PASSWORD='admin123'
+
+npm start</pre>
+
+<p>Tiene que aparecer un mensaje como <code>Server listening at http://0.0.0.0:4000</code>. Si aparece un error de conexión, revisá la clave de la base.</p>
+
+<div class="note">
+  <strong>De dónde saco TU_CLAVE</strong>
+  Entrá a <code>console.neon.tech</code> → tu proyecto → <em>Connect</em>. Ahí está la cadena completa con la clave. No la escribas en el manual ni la compartas por chat.
+</div>
+
+<h3>Paso 3 — Terminal B: levantar la web</h3>
+<pre>cd ~/Documents/smg-joyas/frontend
+
+NEXT_PUBLIC_API_URL=http://localhost:4000 npm run dev</pre>
+
+<p>Cuando diga <code>Ready</code>, abrí Chrome y entrá a:</p>
+<ul>
+  <li><strong>http://localhost:3000</strong> → catálogo.</li>
+  <li><strong>http://localhost:3000/admin</strong> → panel.</li>
+</ul>
+
+<h3>Paso 4 — Probar que la API responde</h3>
+<pre>curl http://localhost:4000/health
+# Respuesta esperada: {"ok":true}
+
+curl http://localhost:4000/api/products | head -c 200</pre>
+
+<h3>Cómo apagar todo</h3>
+<p>En cada terminal, apretá <code>Ctrl</code> + <code>C</code>. Se detiene el servidor de esa terminal.</p>
+
+<h3>Si la terminal se cerró y los puertos quedaron ocupados</h3>
+<pre>ss -ltnp | grep -E '3000|4000'   # ver qué programa usa el puerto
+kill 12345                        # reemplazá 12345 por el número que aparece</pre>
+
+<div class="tip">
+  <strong>Atajo útil</strong>
+  En vez de escribir la clave cada vez, creá el archivo <code>backend/.env</code> con <code>DATABASE_URL=...</code> y <code>ADMIN_PASSWORD=...</code>. Ese archivo está ignorado por git, así que no se sube. Después de crearlo, cargalo con <code>set -a; source backend/.env; set +a</code> antes de <code>npm start</code>.
+</div>
+
+<!-- ============================ 5 ============================ -->
+<h2>5. Cómo usar el catálogo (lado cliente)</h2>
+
+<ol>
+  <li>El cliente entra a la web y busca por código o descripción, o filtra por categoría (Anillos, Aros, Dijes).</li>
+  <li>Hace clic en un producto para ver la foto grande y el detalle.</li>
+  <li>Lo agrega al carrito con la cantidad que quiere. El máximo es <strong>1000 unidades</strong> por producto.</li>
+  <li>En el carrito escribe su <strong>nombre</strong>. Es obligatorio.</li>
+  <li>Confirma el pedido. El pedido queda guardado y se abre WhatsApp con el detalle listo para enviar.</li>
+  <li>Desde el panel o desde el mensaje se puede descargar el <strong>PDF del presupuesto</strong>.</li>
+</ol>
+
+<p>Los precios que se muestran son los <strong>mayoristas redondeados</strong>. El costo de cada producto queda guardado en el pedido, así los reportes de ganancia no cambian si después modificás el costo.</p>
+
+<div class="note">
+  <strong>“AGOTADO” y precio $0</strong>
+  La etiqueta AGOTADO aparece cuando el stock llega a 0. Un precio en $0 significa que ese producto no tiene precio cargado en la base. Se corrige en Admin → Productos o con el Excel.
+</div>
+
+<!-- ============================ 6 ============================ -->
+<h2>6. El panel de administración</h2>
+
+<h3>Entrar</h3>
+<p>Andá a <code>/admin</code> e ingresá la contraseña. No hay usuario: solo contraseña. La sesión dura 7 días.</p>
+
+<h3>Pestaña Pedidos</h3>
+<table>
+  <tr><th>Acción</th><th>Qué hace</th></tr>
+  <tr><td>Ver</td><td>Muestra cliente, fecha, productos, total y estado.</td></tr>
+  <tr><td>Editar</td><td>Permite cambiar cantidades y datos de un pedido pendiente.</td></tr>
+  <tr><td>Entregado</td><td>Marca el pedido como entregado y <strong>descuenta el stock</strong>.</td></tr>
+  <tr><td>Cancelado</td><td>Cancela el pedido y devuelve el stock si estaba descontado.</td></tr>
+  <tr><td>Restablecer</td><td>Vuelve un pedido cancelado a pendiente.</td></tr>
+  <tr><td>Reabrir</td><td>Vuelve un entregado a pendiente y devuelve el stock.</td></tr>
+  <tr><td>Presupuesto (PDF)</td><td>Descarga el PDF del pedido.</td></tr>
+  <tr><td>WhatsApp</td><td>Reenvía el detalle del pedido al cliente.</td></tr>
+</table>
+
+<h3>Pestaña Productos</h3>
+<ul>
+  <li><strong>Agregar producto</strong>: alta de un código nuevo.</li>
+  <li><strong>Buscar</strong>: por código, descripción o categoría.</li>
+  <li><strong>Solo sin foto</strong>: muestra únicamente los productos que no tienen imagen. Sirve para completar las fotos.</li>
+  <li><strong>Editar en la tabla</strong>: descripción, costo, stock viaje, stock oficina, precio mayorista y estado Activo. Los cambios quedan marcados y se guardan con <strong>“Guardar todos los cambios”</strong>.</li>
+  <li><strong>Columna Foto</strong>: botón <em>Subir</em>, <em>Cambiar</em> o <em>Quitar</em>.</li>
+  <li><strong>Ganancia/uni</strong>: precio mayorista menos costo.</li>
+  <li><strong>Exportar</strong>: baja un Excel con todos los productos.</li>
+  <li><strong>Importar</strong>: sube un Excel para modificar en masa y dar de alta códigos nuevos.</li>
+</ul>
+
+<p>Hay dos stocks:</p>
+<ul>
+  <li><strong>Stock viaje</strong>: lo que lleva el vendedor. Se descuenta al vender. Puede quedar en negativo.</li>
+  <li><strong>Stock oficina</strong>: reposición en depósito. No se descuenta al vender.</li>
+</ul>
+
+<h3>Pestaña Reportes</h3>
+<ul>
+  <li>Resumen de ventas por período.</li>
+  <li>Ranking por producto: pedidos, unidades, facturado, costo, ganancia y stock.</li>
+  <li>Ranking por cliente.</li>
+  <li>Botón <strong>Exportar CSV</strong> para abrir en una planilla.</li>
+</ul>
+
+<div class="warn">
+  <strong>El Excel pisа datos</strong>
+  <em>Importar</em> actualiza los productos que estén en el archivo y da de alta los nuevos. Si el Excel trae una descripción o un precio viejo, lo sobrescribe. Usalo solo con un archivo exportado desde el panel y editado con cuidado.
+</div>
+
+<!-- ============================ 7 ============================ -->
+<h2>7. Cómo subir imágenes</h2>
+
+<p>Hay dos caminos. Elegí según lo que necesites.</p>
+
+<h3>Camino A — Desde el panel (recomendado para el día a día)</h3>
+<ol>
+  <li>Entrá a <code>/admin</code> → pestaña <strong>Productos</strong>.</li>
+  <li>Buscá el producto. Para ver solo los que no tienen foto, marcá <strong>Solo sin foto</strong>.</li>
+  <li>En la columna <strong>Foto</strong>, tocá <strong>Subir</strong> (o <strong>Cambiar</strong> si ya tiene).</li>
+  <li>Elegí un archivo PNG, JPG o WebP. La web lo achica a 800 px de ancho y lo guarda como PNG.</li>
+  <li>Para borrar una foto, tocá <strong>Quitar</strong>.</li>
+</ol>
+
+<div class="note">
+  <strong>Dónde se guarda</strong>
+  Las fotos subidas desde el panel se guardan <strong>dentro de la base de datos</strong> (tabla <code>product_images</code>), no en el disco. Así no se pierden cuando Render reinicia el servidor. El producto queda marcado con <code>image_path = db:ID</code>.
+</div>
+
+<h3>Camino B — Al repositorio (fotos fijas del catálogo)</h3>
+<ol>
+  <li>Prepará la imagen PNG. Ancho recomendado: <strong>800 px</strong>. Mismo nombre que el código: <code>AN0001.png</code>.</li>
+  <li>Copiala a la carpeta <code>products-assets/</code>:</li>
+</ol>
+<pre>cd ~/Documents/smg-joyas
+cp ~/Descargas/AN0001.png products-assets/AN0001.png</pre>
+<ol start="3">
+  <li>Guardá el cambio en git:</li>
+</ol>
+<pre>git add products-assets/AN0001.png
+git commit -m "fotos: agrego AN0001"
+git push origin main</pre>
+<ol start="4">
+  <li>El push hace que Render reconstruya la imagen con la foto nueva. Tarda unos minutos.</li>
+</ol>
+
+<div class="warn">
+  <strong>Nombres exactos</strong>
+  La API busca <code>products-assets/&lt;codigo&gt;.png</code>. Si el código es <code>AN0001-H</code>, el archivo tiene que ser <code>AN0001-H.png</code>. Si el nombre no coincide, el producto queda “Sin imagen”.
+</div>
+
+<div class="tip">
+  <strong>Si la foto subida desde el panel tiene que durar</strong>
+  También se puede subir al repo. Las dos fotos conviven: la del panel gana hasta que la quites. Al quitarla, vuelve a aparecer la del repositorio.
+</div>
+
+<h3>Productos que hoy no tienen foto</h3>
+<p>Son 8: <code>AN0045-CH</code>, <code>AN0572</code>, <code>AN0770-H</code>, <code>AN0925</code>, <code>AN0948</code>, <code>AN1136-H</code>, <code>AN1138-H</code> y <code>DI0871</code>. Los últimos cambios en la base pueden haber bajado ese número. Usá el filtro <strong>Solo sin foto</strong> para ver el estado real.</p>
+
+<!-- ============================ 8 ============================ -->
+<h2>8. Backup: guardar una copia de todo</h2>
+
+<p>Hay tres copias que conviene tener. No hace falta hacerlas todos los días, pero sí antes de un cambio grande.</p>
+
+<h3>8.1 Copia del catálogo en Excel (rápida, desde el panel)</h3>
+<ol>
+  <li>Admin → Productos → <strong>Exportar</strong>.</li>
+  <li>Se baja un archivo <code>.xlsx</code> con todos los productos.</li>
+  <li>Guardalo con la fecha en el nombre, por ejemplo <code>catalogo-2026-12-12.xlsx</code>.</li>
+</ol>
+<p class="small">Ojo: este Excel no incluye pedidos ni fotos subidas desde el panel.</p>
+
+<h3>8.2 Copia completa de la base (pedidos + fotos + catálogo)</h3>
+<p>Este es el backup importante. Guarda todo en un archivo JSON.</p>
+<pre>cd ~/Documents/smg-joyas
+
+export DATABASE_URL='postgresql://neondb_owner:TU_CLAVE@ep-damp-rice-ayguyv1y-pooler.c-5.us-east-2.aws.neon.tech/neondb?sslmode=require'
+
+node backend/scripts/backup.mjs</pre>
+
+<p>Resultado esperado:</p>
+<pre>categories: 3 filas
+products: 634 filas
+product_images: 7 filas
+orders: 1 filas
+order_items: 3 filas
+
+✅ Backup guardado: /home/lucianodiaz/Documents/smg-joyas/backups/backup-2026-12-12-0019.json
+   Tamaño: 6.65 MB</pre>
+
+<p>El archivo queda en <code>backups/</code>. Copialo a un pendrive o a la nube. Esa carpeta no se sube a GitHub.</p>
+
+<h3>8.3 Copia del código y las fotos</h3>
+<p>Git guarda el código y la carpeta <code>products-assets/</code>. Además hay una rama de respaldo:</p>
+<pre>git branch                              # lista de ramas locales
+git log --oneline backup/dante-joyas-2026-12-12 -1</pre>
+
+<h3>8.4 La red de seguridad de Neon</h3>
+<p>Neon guarda un historial de cambios de la base. En <code>console.neon.tech</code> → tu proyecto → <em>Backups</em> o <em>Restore</em>, podés volver a un momento anterior. Es la última opción si algo sale muy mal.</p>
+
+<!-- ============================ 9 ============================ -->
+<h2>9. Restore: volver a una copia anterior</h2>
+
+<div class="warn">
+  <strong>Esto borra los datos actuales</strong>
+  El restore reemplaza el catálogo, las fotos y los pedidos por los del archivo. No se puede deshacer. Antes de restaurar, hacé un backup del estado actual.
+</div>
+
+<h3>Paso 1 — Elegir el archivo</h3>
+<pre>ls -lt backups/ | head</pre>
+
+<h3>Paso 2 — Restaurar</h3>
+<pre>cd ~/Documents/smg-joyas
+
+export DATABASE_URL='postgresql://neondb_owner:TU_CLAVE@ep-damp-rice-ayguyv1y-pooler.c-5.us-east-2.aws.neon.tech/neondb?sslmode=require'
+
+CONFIRM=1 node backend/scripts/restore.mjs backups/backup-2026-12-12-0019.json</pre>
+
+<p>Resultado esperado (tarda unos 12 segundos):</p>
+<pre>categories: 3 filas restauradas
+products: 634 filas restauradas
+product_images: 7 filas restauradas
+orders: 1 filas restauradas
+order_items: 3 filas restauradas
+
+✅ Restore completo. Productos: 634 · Pedidos: 1 · Fotos en base: 7</pre>
+
+<p>Si te olvidás de <code>CONFIRM=1</code>, el script se niega a borrar nada. Es a propósito.</p>
+
+<h3>Volver a una versión anterior del código</h3>
+<pre>git branch --list 'backup/*'
+git checkout backup/dante-joyas-2026-12-12
+# para volver al trabajo actual:
+git checkout main</pre>
+
+<p>Si querés que esa rama sea la principal otra vez, avisale a la IA antes de tocar <code>main</code>.</p>
+
+<h3>Restaurar el catálogo desde Excel</h3>
+<p>Si solo querés recuperar productos, usá Admin → Productos → <strong>Importar</strong> con un Excel exportado antes. No toca pedidos.</p>
+
+<!-- ============================ 10 ============================ -->
+<h2>10. Git: ramas, commits y push</h2>
+
+<p>Git guarda el historial. Tres conceptos:</p>
+<ul>
+  <li><strong>Commit</strong>: una foto del código en un momento. Queda en tu compu.</li>
+  <li><strong>Push</strong>: manda esos commits a GitHub. Recién ahí el cambio existe para los demás y para el deploy.</li>
+  <li><strong>Rama</strong> (branch): una línea de trabajo separada. Sirve para probar sin tocar <code>main</code>.</li>
+</ul>
+
+<h3>Comandos básicos</h3>
+<pre>cd ~/Documents/smg-joyas
+
+git status                  # qué cambió
+git diff                    # qué cambió, línea por línea
+git log --oneline -5        # últimos 5 commits
+git branch                  # ramas locales
+git checkout main           # ir a main
+git checkout -b mi-rama     # crear una rama nueva y entrar
+git add archivo             # preparar un archivo
+git commit -m "mensaje"     # guardar el cambio
+git push origin main        # subir a GitHub</pre>
+
+<h3>Estado actual del proyecto</h3>
+<ul>
+  <li>Rama de trabajo: <code>main</code>.</li>
+  <li>Respaldo: <code>backup/dante-joyas-2026-12-12</code>, en el commit <code>71f1318</code>.</li>
+  <li><code>main</code> está <strong>3 commits adelante</strong> de GitHub. Falta el push.</li>
+</ul>
+
+<div class="warn">
+  <strong>El push pide la clave de la SSH</strong>
+  La clave <code>~/.ssh/id_ed25519</code> tiene contraseña. Si el push falla con <em>agent refused operation</em>, hay que cargar la clave en el agente:
+  <pre style="margin-top:6pt">eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519     # pide la contraseña de la clave
+git push origin main</pre>
+</div>
+
+<h3>Qué no subir</h3>
+<p>Ya están ignorados por git: <code>node_modules</code>, <code>.next</code>, <code>backups/</code>, archivos <code>.env</code> y <code>*.log</code>. No subas el archivo <code>k8sgpt_amd64.deb</code> (es un programa suelto, no es del proyecto).</p>
+
+<!-- ============================ 11 ============================ -->
+<h2>11. Publicar los cambios (deploy)</h2>
+
+<p>El sitio en producción usa tres servicios gratuitos:</p>
+<table>
+  <tr><th>Servicio</th><th>Qué corre</th></tr>
+  <tr><td>Vercel</td><td>La web (catálogo y panel).</td></tr>
+  <tr><td>Render</td><td>La API, dentro de una imagen Docker.</td></tr>
+  <tr><td>Neon</td><td>La base PostgreSQL con los datos.</td></tr>
+</table>
+
+<h3>Cómo se publica un cambio</h3>
+<ol>
+  <li>Hacé commit en <code>main</code>.</li>
+  <li>Hacé push a GitHub: <code>git push origin main</code>.</li>
+  <li>Render detecta el cambio y reconstruye la API (unos 5 minutos).</li>
+  <li>Vercel detecta el cambio y reconstruye la web (1 a 2 minutos).</li>
+</ol>
+
+<div class="note">
+  <strong>Cambios que no necesitan deploy</strong>
+  Los productos, pedidos y fotos subidas desde el panel se guardan en la base. Ya están online en el momento. El deploy hace falta solo cuando cambia el código.
+</div>
+
+<div class="note">
+  <strong>El plan gratis de Render duerme</strong>
+  Si nadie entra por 15 minutos, la API se apaga y tarda hasta 1 minuto en despertar. La web avisa y recarga. Se puede mantener despierta con un monitor gratuito como UptimeRobot.
+</div>
+
+<h3>Variables de entorno de producción</h3>
+<table>
+  <tr><th>Dónde</th><th>Variable</th><th>Para qué</th></tr>
+  <tr><td>Render</td><td><code>DATABASE_URL</code></td><td>Conectar a Neon.</td></tr>
+  <tr><td>Render</td><td><code>ADMIN_PASSWORD</code></td><td>Contraseña del panel en producción.</td></tr>
+  <tr><td>Render</td><td><code>JWT_SECRET</code></td><td>Firma los accesos del panel.</td></tr>
+  <tr><td>Render</td><td><code>CORS_ORIGIN</code></td><td>Dominio de la web en Vercel.</td></tr>
+  <tr><td>Vercel</td><td><code>NEXT_PUBLIC_API_URL</code></td><td>URL de la API en Render.</td></tr>
+  <tr><td>Vercel</td><td><code>API_URL</code></td><td>Igual a la anterior.</td></tr>
+  <tr><td>Vercel</td><td><code>NEXT_PUBLIC_WHATSAPP_NUMBER</code></td><td>Número de WhatsApp, sin + ni espacios.</td></tr>
+</table>
+
+<!-- ============================ 12 ============================ -->
+<h2>12. URLs importantes</h2>
+
+<table>
+  <tr><th>Qué</th><th>Dirección</th></tr>
+  <tr><td>Catálogo local</td><td><code>http://localhost:3000</code></td></tr>
+  <tr><td>Panel local</td><td><code>http://localhost:3000/admin</code></td></tr>
+  <tr><td>API local</td><td><code>http://localhost:4000</code></td></tr>
+  <tr><td>Salud de la API local</td><td><code>http://localhost:4000/health</code></td></tr>
+  <tr><td>Catálogo online</td><td><code>https://smgjoyeria.vercel.app</code></td></tr>
+  <tr><td>Panel online</td><td><code>https://smgjoyeria.vercel.app/admin</code></td></tr>
+  <tr><td>API online</td><td>Mirala en Render → tu servicio → arriba aparece la URL <code>https://....onrender.com</code></td></tr>
+  <tr><td>Repositorio</td><td><code>https://github.com/emprendedecero-ia/smg-joyas-v1</code></td></tr>
+  <tr><td>Consola de la base</td><td><code>https://console.neon.tech</code></td></tr>
+  <tr><td>Panel de Render</td><td><code>https://dashboard.render.com</code></td></tr>
+  <tr><td>Panel de Vercel</td><td><code>https://vercel.com/dashboard</code></td></tr>
+</table>
+
+<p class="small">Si el dominio de Vercel cambió, miralo en Vercel → tu proyecto → <em>Domains</em>. El nombre del proyecto en el repo sigue siendo <code>smg-joyas</code>.</p>
+
+<!-- ============================ 13 ============================ -->
+<h2>13. Usuarios y contraseñas</h2>
+
+<p>La app no tiene usuarios de clientes. El cliente solo escribe su nombre al hacer el pedido. Las claves son estas:</p>
+
+<table>
+  <tr><th>Acceso</th><th>Usuario</th><th>Contraseña</th></tr>
+  <tr>
+    <td>Panel admin (local)</td>
+    <td>No pide usuario</td>
+    <td><code>admin123</code>, o lo que pongas en <code>ADMIN_PASSWORD</code></td>
+  </tr>
+  <tr>
+    <td>Panel admin (producción)</td>
+    <td>No pide usuario</td>
+    <td>El valor de <code>ADMIN_PASSWORD</code> en Render → Environment</td>
+  </tr>
+  <tr>
+    <td>Base de datos Neon</td>
+    <td><code>neondb_owner</code></td>
+    <td>Está en Neon → Connect. No la pongas en el repositorio.</td>
+  </tr>
+  <tr>
+    <td>GitHub</td>
+    <td>Cuenta <code>emprendedecero-ia</code></td>
+    <td>La clave personal de GitHub.</td>
+  </tr>
+  <tr>
+    <td>SSH de esta compu</td>
+    <td>Usuario <code>lucianodiaz</code></td>
+    <td>La clave <code>~/.ssh/id_ed25519</code> tiene contraseña propia.</td>
+  </tr>
+</table>
+
+<div class="warn">
+  <strong>Este PDF no contiene las claves</strong>
+  A propósito. Si se lo pasás a otra persona, esa persona no puede entrar a la base ni al servidor. Para darle acceso, creá un usuario aparte en Neon y compartí la clave por un canal privado.
+</div>
+
+<!-- ============================ 14 ============================ -->
+<h2>14. Comandos útiles</h2>
+
+<h3>Levantar y probar</h3>
+<pre># API
+cd ~/Documents/smg-joyas/backend
+export DATABASE_URL='postgresql://...'
+npm start
+
+# Web (otra terminal)
+cd ~/Documents/smg-joyas/frontend
+NEXT_PUBLIC_API_URL=http://localhost:4000 npm run dev
+
+# Probar la API
+curl http://localhost:4000/health
+curl http://localhost:4000/api/products | head -c 300
+curl http://localhost:4000/api/categories
+
+# Compilar la web antes de publicar
+cd ~/Documents/smg-joyas/frontend && npm run build</pre>
+
+<h3>Backup y restore</h3>
+<pre>cd ~/Documents/smg-joyas
+export DATABASE_URL='postgresql://...'
+
+node backend/scripts/backup.mjs
+CONFIRM=1 node backend/scripts/restore.mjs backups/ARCHIVO.json
+
+ls -lh backups/</pre>
+
+<h3>Base de datos desde cero (Neon)</h3>
+<pre># Solo las tablas
+node scripts/init-neon.mjs
+
+# Tablas + catálogo del Excel
+node backend/deploy-neon.mjs
+
+# Igual, pero borrando pedidos y catálogo (¡cuidado!)
+RESET=1 node backend/deploy-neon.mjs</pre>
+
+<h3>Git</h3>
+<pre>git status
+git diff
+git log --oneline -10
+git branch -a
+git checkout main
+git checkout backup/dante-joyas-2026-12-12
+git add -A
+git commit -m "mensaje claro"
+git push origin main</pre>
+
+<h3>Buscar cosas en el código</h3>
+<pre>grep -rn "Dante Joyas" frontend/src backend/src
+grep -rn "precio" frontend/src/app/admin/page.js</pre>
+
+<h3>Fotos: tamaño y cantidad</h3>
+<pre>du -sh products-assets
+ls products-assets | wc -l
+identify products-assets/AN0001.png     # si tenés ImageMagick</pre>
+
+<h3>Puertos y procesos</h3>
+<pre>ss -ltnp | grep -E '3000|4000'
+ps aux | grep node
+kill NUMERO_DE_PROCESO</pre>
+
+<!-- ============================ 15 ============================ -->
+<h2>15. Problemas comunes y cómo resolverlos</h2>
+
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr>
+    <td>La web no carga productos</td>
+    <td>La API está apagada o la URL está mal.</td>
+    <td>Revisá que la API esté corriendo en el puerto 4000. Probá <code>curl http://localhost:4000/health</code>.</td>
+  </tr>
+  <tr>
+    <td>Todas las fotos aparecen rotas</td>
+    <td>El servidor tiene una versión vieja sin las fotos.</td>
+    <td>Hacé commit y push. Render reconstruye la imagen con <code>products-assets/</code>.</td>
+  </tr>
+  <tr>
+    <td>Un producto dice “Sin imagen”</td>
+    <td>No hay foto, o el nombre del archivo no coincide con el código.</td>
+    <td>Subila desde el panel o renombrá el archivo a <code>CODIGO.png</code>.</td>
+  </tr>
+  <tr>
+    <td>El panel no abre sesión</td>
+    <td>La contraseña no coincide con <code>ADMIN_PASSWORD</code>.</td>
+    <td>En local es <code>admin123</code>. En producción, mirá la variable en Render.</td>
+  </tr>
+  <tr>
+    <td>Error de conexión a la base</td>
+    <td><code>DATABASE_URL</code> vacía o con la clave vieja.</td>
+    <td>Copiá la cadena de nuevo desde Neon → Connect.</td>
+  </tr>
+  <tr>
+    <td>El push falla con “Permission denied”</td>
+    <td>La clave SSH no está cargada.</td>
+    <td><code>eval "$(ssh-agent -s)"</code> y <code>ssh-add ~/.ssh/id_ed25519</code>.</td>
+  </tr>
+  <tr>
+    <td>La API online tarda 1 minuto</td>
+    <td>El plan gratis de Render estaba dormido.</td>
+    <td>Esperá. Se despierta solo. Podés usar UptimeRobot para que no duerma.</td>
+  </tr>
+  <tr>
+    <td>El stock quedó mal</td>
+    <td>Un pedido se marcó o se reabrió.</td>
+    <td>Revisá los pedidos. Al marcar Entregado se descuenta; al reabrir se devuelve.</td>
+  </tr>
+  <tr>
+    <td>Cambié un precio y no se ve</td>
+    <td>Falta guardar los cambios en la tabla.</td>
+    <td>Apretá “Guardar todos los cambios”.</td>
+  </tr>
+  <tr>
+    <td>La web se ve con el logo o el nombre viejo</td>
+    <td>El navegador guardó la versión anterior.</td>
+    <td>Recargá con <code>Ctrl</code> + <code>F5</code>. Si sigue, falta el deploy.</td>
+  </tr>
+</table>
+
+<!-- ============================ 16 ============================ -->
+<h2>16. Cómo pedirle cosas a la IA con este manual</h2>
+
+<p>La IA no recuerda conversaciones viejas. Este PDF es el contexto. Para que trabaje bien:</p>
+
+<ol>
+  <li><strong>Pasale el PDF</strong> o decile: “leé <code>Manual-Dante-Joyas.pdf</code> en la raíz del proyecto”.</li>
+  <li><strong>Decile en qué rama estás</strong> y qué querés lograr, con el resultado esperado. Ejemplo: “Estoy en <code>main</code>. Quiero que el filtro de categorías recuerde la última elección”.</li>
+  <li><strong>Aclará si es local o producción</strong>. Decile: “probá en localhost, no toques la base de producción”.</li>
+  <li><strong>Pedí que pruebe</strong>: levantar la API, compilar la web, mirar la pantalla.</li>
+  <li><strong>Pedí un commit</strong> con un mensaje claro, pero <strong>no el push</strong>. El push lo hacés vos, porque pide la clave SSH.</li>
+  <li>Si algo falla, pegale el error completo y el comando que lo produjo.</li>
+</ol>
+
+<h3>Ejemplos de pedidos buenos</h3>
+<ul>
+  <li>“Agregá un campo ‘observaciones’ al pedido y mostralo en el panel.”</li>
+  <li>“Corregí el código de la foto: el producto DI0871 debería usar DI0925.png.”</li>
+  <li>“Hacé un backup de la base y después cambiá el precio de todos los anillos +5%.”</li>
+  <li>“Explicame qué hace el botón Reabrir sin cambiar código.”</li>
+</ul>
+
+<h3>Pedidos que hay que evitar</h3>
+<ul>
+  <li>“Arreglá todo” sin decir qué está roto.</li>
+  <li>“Borrá los pedidos” sin aclarar que es una prueba.</li>
+  <li>“Hacé push” si la clave SSH no está cargada.</li>
+</ul>
+
+<div class="tip">
+  <strong>Regla de oro</strong>
+  Antes de un cambio grande: backup. Después del cambio: probar en localhost. Recién al final: commit y push.
+</div>
+
+<!-- ============================ 17 ============================ -->
+<h2>17. Glosario para principiantes</h2>
+
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td>API</td><td>El programa que entrega los datos. La web le pide los productos y la API responde.</td></tr>
+  <tr><td>Base de datos</td><td>El lugar donde se guardan productos, pedidos y fotos. Acá es PostgreSQL, en Neon.</td></tr>
+  <tr><td>Localhost</td><td>Tu propia compu. <code>localhost:3000</code> es la web corriendo en tu máquina, no en internet.</td></tr>
+  <tr><td>Puerto</td><td>Un número que identifica un programa. La API usa 4000 y la web usa 3000.</td></tr>
+  <tr><td>Repositorio</td><td>La carpeta del proyecto con su historial de git.</td></tr>
+  <tr><td>Commit</td><td>Un guardado del código, con un mensaje.</td></tr>
+  <tr><td>Push</td><td>Subir los commits a GitHub.</td></tr>
+  <tr><td>Rama (branch)</td><td>Una copia paralela del proyecto para trabajar sin tocar <code>main</code>.</td></tr>
+  <tr><td>Deploy</td><td>Publicar la versión nueva en internet.</td></tr>
+  <tr><td>Variable de entorno</td><td>Un dato de configuración que el programa lee al arrancar, como la clave de la base.</td></tr>
+  <tr><td>Backup</td><td>Una copia de seguridad.</td></tr>
+  <tr><td>Restore</td><td>Volver a una copia anterior.</td></tr>
+  <tr><td>PNG</td><td>Formato de imagen sin pérdida. Es el que usa el catálogo.</td></tr>
+  <tr><td>PDF</td><td>Documento listo para imprimir o enviar. El presupuesto del pedido es un PDF.</td></tr>
+</table>
+
+<footer>
+  Manual de uso — Dante Joyas · Versión 1.0 · Diciembre 2026<br>
+  Para regenerar este PDF: <code>google-chrome --headless --no-sandbox --print-to-pdf=Manual-Dante-Joyas.pdf docs/manual/manual.html</code>
+</footer>
+
+</body>
+</html>
